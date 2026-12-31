@@ -1,6 +1,0 @@
-{
-  "sections": {
-    "main": { "type": "fuel-prices", "settings": {} }
-  },
-  "order": ["main"]
-}

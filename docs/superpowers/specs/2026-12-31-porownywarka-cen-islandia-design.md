@@ -88,10 +88,10 @@ Aktualność:
 - Testy: sortowanie, zniżki, odległość, wyszukiwanie, dane uszkodzone, tryb bez
   sieci, języki; do tego przejście całej strony w przeglądarce o szerokości
   telefonu.
-- Hosting (zmiana na prośbę właściciela, 2026-12-31): podstrona sklepu Shopify
-  Babel Boost, docelowo pod domeną babelboost.com. W sklepie strona nie otwiera
-  się bez internetu i nie ma własnej ikony aplikacji. Publikacja motywu wymaga
-  osobnej zgody właściciela.
+- Hosting (decyzja właściciela, 2026-12-31): podstrona sklepu Payhip pod domeną
+  babelboost.com, przez sekcję „Embed Code”. Kod jest jednym plikiem bez
+  zewnętrznych skryptów i krojów pisma; właściciel wkleja go samodzielnie. W
+  sklepie strona nie otwiera się bez internetu i nie ma własnej ikony aplikacji.
 - Dostępność: obsługa klawiaturą, czytelny kontrast, jasny i ciemny motyw.
 
 Do swobody wykonawcy: nazwa robocza, wygląd, układ plików.

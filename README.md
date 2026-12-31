@@ -16,10 +16,10 @@ npm run dev
 |---|---|
 | `npm test` | testy reguł, danych i języków |
 | `npm run build` | gotowa strona w katalogu `dist/` |
-| `npm run build:shop` | skrypt do sekcji sklepu Shopify w katalogu `dist-shop/` |
+| `npm run build:shop` | kod do wklejenia w sklepie Payhip: `embed/fuel-prices.html` |
 | `npm run check` | test zbudowanej strony w przeglądarce (wymaga globalnie zainstalowanego Playwright) |
 
-Pliki motywu Shopify (sekcja i szablon strony) są w `shopify/`.
+Strona działa w sklepie Payhip jako sekcja „Embed Code”. Po każdej zmianie uruchom `npm run build:shop` i wklej na nowo zawartość `embed/fuel-prices.html`.
 
 Teksty są w `src/locales/`, po jednym pliku na język.
 

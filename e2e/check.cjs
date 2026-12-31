@@ -167,10 +167,9 @@ const REYKJAVIK = { latitude: 64.1, longitude: -21.9 };
   }, { viewport: { width: 320, height: 640 } });
 
   await check('embedded in a shop theme keeps its own look', async (p) => {
-    await p.route(`${URL_}shop`, (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"><meta charset="utf-8"><title>Shop</title>
+    await p.route(`${URL_}shop`, (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"><title>Shop</title>
       <style>html{font-size:62.5%} body{margin:0;font-size:1.6rem;text-align:center} *{letter-spacing:5px} button,a,h2,li{color:red!important;display:none!important}</style>
-      <h1>Shop header</h1><div data-fuel-prices></div><script src="/shop.js"></script></html>` }));
-    await p.route(`${URL_}shop.js`, (r) => r.fulfill({ contentType: 'text/javascript', body: readFileSync('dist-shop/fuel-prices.js', 'utf8') }));
+      <h1>Shop header</h1>${readFileSync('embed/fuel-prices.html', 'utf8')}</html>` }));
     await p.goto(`${URL_}shop`);
     await p.locator('.sign').waitFor();
     assert.equal(await p.locator('.stations li').first().isVisible(), true);
