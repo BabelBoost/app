@@ -1,0 +1,127 @@
+/* Icelandic road sign: one yellow plate for the cheapest station, everything else quiet. */
+:root {
+  --ground: #eaf0f2;
+  --ink: #1d2427;
+  --soft: #4f5d63;
+  --line: #c3d0d5;
+  --field: #fff;
+  --lupine: #4a3f9f;
+  --on-lupine: #fff;
+  --alert: #a3281c;
+  --sign: #ffcd1c;
+  --sign-ink: #17191a;
+  color-scheme: light dark;
+  font-family: 'Overpass Variable', system-ui, sans-serif;
+  line-height: 1.45;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #1d2427;
+    --ink: #eaf0f2;
+    --soft: #a9b8be;
+    --line: #425057;
+    --field: #283135;
+    --lupine: #b9b0ff;
+    --on-lupine: #1b1740;
+    --alert: #ffa99c;
+  }
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--ground); color: var(--ink); overflow-wrap: break-word; }
+#app {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 2rem max(1rem, env(safe-area-inset-left));
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--lupine); outline-offset: 2px; }
+
+header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+h1 { font-size: 1.5rem; font-weight: 800; line-height: 1.15; text-wrap: balance; }
+
+fieldset { border: 0; padding: 0; min-width: 0; display: flex; }
+legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+fieldset label { position: relative; cursor: pointer; }
+fieldset input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+fieldset span { display: grid; place-items: center; min-height: 2.75rem; }
+fieldset input:focus-visible + span { outline: 3px solid var(--lupine); outline-offset: 2px; }
+.langs { flex: none; margin-top: -0.4rem; }
+.langs span { min-width: 2.75rem; color: var(--soft); font-weight: 600; }
+.langs input:checked + span { color: var(--ink); font-weight: 800; box-shadow: inset 0 -3px var(--lupine); }
+
+.controls { display: grid; gap: 0.9rem; margin: 1rem 0 1.25rem; }
+.fuels { padding: 2px; border-radius: 0.6rem; background: var(--lupine); }
+.fuels label { flex: 1; }
+.fuels span { background: var(--ground); color: var(--lupine); border-radius: 0.5rem; font-weight: 700; }
+.fuels input:checked + span { background: var(--lupine); color: var(--on-lupine); }
+.fuels input:focus-visible + span { outline-offset: -5px; outline-color: currentColor; }
+.card { display: flex; gap: 0.75rem; align-items: flex-start; cursor: pointer; font-weight: 600; }
+.card input { flex: none; width: 1.5rem; height: 1.5rem; accent-color: var(--lupine); }
+.card small { display: block; color: var(--soft); font-size: 0.875rem; font-weight: 400; }
+.locate, .more, .message button {
+  min-height: 3rem; padding: 0.5rem 1.25rem; border: 0; border-radius: 0.6rem;
+  background: var(--lupine); color: var(--on-lupine); font-weight: 700;
+}
+.locate[aria-disabled='true'] { opacity: 0.75; cursor: progress; }
+.field { display: grid; gap: 0.25rem; }
+.field > span { font-size: 0.875rem; color: var(--soft); }
+.field input, .field select {
+  width: 100%; min-height: 3rem; padding: 0.4rem 0.75rem;
+  border: 1px solid var(--soft); border-radius: 0.6rem; background: var(--field);
+}
+.warning { color: var(--alert); font-weight: 600; }
+
+.fetched { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: 0.9375rem; }
+.fetched button {
+  flex: none; min-height: 2.75rem; padding: 0; border: 0; background: none;
+  color: var(--lupine); font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em;
+}
+
+.sign {
+  margin: 0.5rem 0 1.5rem; padding: 1.4rem 1.4rem 1.5rem;
+  background: var(--sign); color: var(--sign-ink); border-radius: 1.1rem;
+  box-shadow: inset 0 0 0 0.4rem var(--sign), inset 0 0 0 0.6rem var(--sign-ink);
+}
+.sign h2 { font-size: 1rem; font-weight: 700; }
+.sign-price {
+  font-size: clamp(4rem, 24vw, 6.5rem); font-weight: 900; line-height: 1;
+  letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin-top: 0.15em;
+}
+.sign-price span { font-size: 1.25rem; font-weight: 700; letter-spacing: 0; margin-left: 0.4rem; }
+.sign-name { font-size: 1.375rem; font-weight: 800; line-height: 1.2; }
+.sign .facts { margin: 0.6rem 0 1rem; padding: 0; }
+.sign .meta, .sign .facts { color: inherit; }
+.sign .navigate {
+  display: grid; place-items: center; min-height: 3rem; border-radius: 0.6rem;
+  background: var(--sign-ink); color: var(--sign); text-decoration: none;
+}
+.sign :focus-visible { outline-color: var(--sign-ink); }
+
+.more-title { font-size: 1.125rem; font-weight: 800; }
+.stations { list-style: none; padding: 0; }
+.stations li {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.station {
+  display: grid; grid-template-columns: 4.4rem 1fr; align-items: baseline; min-width: 0;
+  min-height: 3.5rem; padding: 0.7rem 0; border: 0; background: none; text-align: left;
+}
+.price { font-size: 1.375rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.who { min-width: 0; }
+.name { display: block; font-weight: 600; line-height: 1.25; }
+.meta { display: flex; flex-wrap: wrap; gap: 0 0.75rem; font-size: 0.9375rem; color: var(--soft); }
+.tag { font-weight: 700; }
+.navigate { padding: 0.75rem 0; color: var(--lupine); font-weight: 700; text-underline-offset: 0.2em; }
+.facts { grid-column: 1 / -1; display: grid; gap: 0.25rem; padding: 0 0 0.9rem 4.4rem; font-size: 0.9375rem; color: var(--soft); }
+.more { width: 100%; margin-top: 1.25rem; }
+.message { display: grid; gap: 1rem; justify-items: start; padding: 2rem 0; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); display: grid; gap: 0.5rem; font-size: 0.875rem; color: var(--soft); }
+footer a { color: var(--lupine); font-weight: 700; }
+
+.facts button {
+  justify-self: start; min-height: 2.75rem; padding: 0; border: 0; background: none;
+  font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em;
+}

@@ -37,8 +37,8 @@
 - `distanceKm(a: Point, b: Point): number`
 - `listStations(stations, { fuel, card, origin, radiusKm, query }): Row[]`, `Row = { station; price; discounted: boolean; km: number|null }`
 
-- [ ] Write failing tests: invalid stations skipped; cheapest first, ties nearest first; card on uses discount and marks it, missing discount falls back; radius excludes; radius ignored without origin; `kopavogur` finds `Kópavogur`, `olis` finds `Olís`, `thingeyri` finds `Þingeyri`; Reykjavík to Akureyri is about 249 km
-- [ ] Run `npm test`, expect failure; implement; expect pass; commit
+- [x] Write failing tests: invalid stations skipped; cheapest first, ties nearest first; card on uses discount and marks it, missing discount falls back; radius excludes; radius ignored without origin; `kopavogur` finds `Kópavogur`, `olis` finds `Olís`, `thingeyri` finds `Þingeyri`; Reykjavík to Akureyri is about 249 km
+- [x] Run `npm test`, expect failure; implement; expect pass; commit
 
 ### Task 2: Data and saved prices
 
@@ -49,8 +49,8 @@
 - `loadSaved(): Snapshot | null`, `fetchPrices(now?): Promise<Snapshot>` (saves; throws on HTTP error or no usable station), `isStale(s, now): boolean` (5 minutes)
 - `fetchLastChanges(): Promise<Record<string, string>>` company name to timestamp
 
-- [ ] Write failing tests for each, including garbage and blocked storage and an empty feed leaving the saved copy intact
-- [ ] Implement, pass, commit
+- [x] Write failing tests for each, including garbage and blocked storage and an empty feed leaving the saved copy intact
+- [x] Implement, pass, commit
 
 ### Task 3: Languages
 
@@ -58,13 +58,13 @@
 
 **Interfaces, produces:** `type Lang`; `detectLang(saved, browser: readonly string[]): Lang`; `t(lang, key, vars?)`; `formatPrice`, `formatKm`, `formatDateTime`
 
-- [ ] Failing tests: same keys and placeholders in all files; saved choice wins; `de` gives `pl`; formats per language
-- [ ] Implement, pass, commit
+- [x] Failing tests: same keys and placeholders in all files; saved choice wins; `de` gives `pl`; formats per language
+- [x] Implement, pass, commit
 
 ### Task 4: Page
 
 **Files:** create `index.html`, `src/main.ts`, `src/style.css`, `public/manifest.webmanifest`, `public/sw.js`, icons, `README.md`; test `e2e/check.cjs`
 
-- [ ] Build the page with every item in the spec's scope and exceptional-situation sections
-- [ ] Browser check at 390 px: list, fuel, card, search, radius, language and persistence, refused location, details with last change, feed error with and without saved prices, offline reload, HTML in a name, no horizontal overflow, no unexpected requests
-- [ ] Look at screenshots in light and dark; run `npm test`, `npm run build`; commit and push
+- [x] Build the page with every item in the spec's scope and exceptional-situation sections
+- [x] Browser check at 390 px: list, fuel, card, search, radius, language and persistence, refused location, details with last change, feed error with and without saved prices, offline reload, HTML in a name, no horizontal overflow, no unexpected requests
+- [x] Look at screenshots in light and dark; run `npm test`, `npm run build`; commit and push
