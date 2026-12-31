@@ -175,6 +175,8 @@ const REYKJAVIK = { latitude: 64.1, longitude: -21.9 };
     await p.locator('.sign').waitFor();
     assert.equal(await p.locator('.stations li').first().isVisible(), true);
     assert.equal(await p.locator('.sign-name').evaluate((e) => getComputedStyle(e).fontSize), '22px');
+    assert.equal(await p.locator('h2').first().evaluate((e) => getComputedStyle(e).letterSpacing), 'normal');
+    assert.equal(await p.locator('[data-fuel-prices]').evaluate((e) => getComputedStyle(e).backgroundColor), 'rgb(234, 240, 242)');
     assert.equal(await p.title(), 'Shop');
     await p.locator('#lang-en').check();
     assert.equal(await p.locator('html').getAttribute('lang'), 'en');
