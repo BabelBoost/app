@@ -1,5 +1,5 @@
 /* Icelandic road sign: one yellow plate for the cheapest station, everything else quiet. */
-:root {
+:root, :host {
   --ground: #eaf0f2;
   --ink: #1d2427;
   --soft: #4f5d63;
@@ -15,7 +15,7 @@
   line-height: 1.45;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root, :host {
     --ground: #1d2427;
     --ink: #eaf0f2;
     --soft: #a9b8be;
@@ -27,8 +27,12 @@
   }
 }
 * { box-sizing: border-box; margin: 0; }
-body { background: var(--ground); color: var(--ink); overflow-wrap: break-word; }
+:host { display: block; background: var(--ground); }
 #app {
+  color: var(--ink);
+  font-size: 1rem;
+  text-align: left;
+  overflow-wrap: break-word;
   max-width: 36rem;
   margin: 0 auto;
   padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 2rem max(1rem, env(safe-area-inset-left));

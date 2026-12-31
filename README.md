@@ -16,7 +16,10 @@ npm run dev
 |---|---|
 | `npm test` | testy reguł, danych i języków |
 | `npm run build` | gotowa strona w katalogu `dist/` |
+| `npm run build:shop` | skrypt do sekcji sklepu Shopify w katalogu `dist-shop/` |
 | `npm run check` | test zbudowanej strony w przeglądarce (wymaga globalnie zainstalowanego Playwright) |
+
+Pliki motywu Shopify (sekcja i szablon strony) są w `shopify/`.
 
 Teksty są w `src/locales/`, po jednym pliku na język.
 

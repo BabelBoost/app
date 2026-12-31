@@ -1,4 +1,4 @@
-// Browser check of the built page: npm run build, then npm run check.
+// Browser check of the built page: npm run build && npm run build:shop, then npm run check.
 // Uses a globally installed Playwright. SHOTS=<dir> saves screenshots, FEED=<file> uses a real feed for them.
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
@@ -165,6 +165,24 @@ const REYKJAVIK = { latitude: 64.1, longitude: -21.9 };
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), l);
     }
   }, { viewport: { width: 320, height: 640 } });
+
+  await check('embedded in a shop theme keeps its own look', async (p) => {
+    await p.route(`${URL_}shop`, (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"><meta charset="utf-8"><title>Shop</title>
+      <style>html{font-size:62.5%} body{margin:0;font-size:1.6rem;text-align:center} *{letter-spacing:5px} button,a,h2,li{color:red!important;display:none!important}</style>
+      <h1>Shop header</h1><div data-fuel-prices></div><script src="/shop.js"></script></html>` }));
+    await p.route(`${URL_}shop.js`, (r) => r.fulfill({ contentType: 'text/javascript', body: readFileSync('dist-shop/fuel-prices.js', 'utf8') }));
+    await p.goto(`${URL_}shop`);
+    await p.locator('.sign').waitFor();
+    assert.equal(await p.locator('.stations li').first().isVisible(), true);
+    assert.equal(await p.locator('.sign-name').evaluate((e) => getComputedStyle(e).fontSize), '22px');
+    assert.equal(await p.title(), 'Shop');
+    await p.locator('#lang-en').check();
+    assert.equal(await p.locator('html').getAttribute('lang'), 'en');
+    assert.equal(await p.evaluate(() => document.querySelector('[data-fuel-prices]').shadowRoot.activeElement.id), 'lang-en');
+    await p.locator('#search').pressSequentially('akureyri');
+    assert.deepEqual(await names(p), ['ÓB Akureyri']);
+    if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/shop.png` });
+  }, { colorScheme: 'dark' });
 
   if (process.env.SHOTS) {
     const feed = process.env.FEED ? JSON.parse(readFileSync(process.env.FEED, 'utf8')) : { stations };
