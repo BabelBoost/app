@@ -26,3 +26,7 @@ Teksty są w `src/locales/`, po jednym pliku na język.
 ## Dane
 
 Ceny pochodzą z projektu [Gasvaktin](https://github.com/gasvaktin/gasvaktin) (licencja MIT). Krój pisma: Overpass (SIL OFL). Strona nie ma serwera ani analityki, a lokalizacja użytkownika nie opuszcza urządzenia.
+
+## Publikacja strony
+
+Każda zmiana na gałęzi `main` uruchamia testy i publikuje stronę na GitHub Pages (`.github/workflows/pages.yml`). Wcześniej trzeba raz ustawić **Settings → Pages → Source: GitHub Actions**. Stronę można zainstalować na telefonie z menu przeglądarki.
