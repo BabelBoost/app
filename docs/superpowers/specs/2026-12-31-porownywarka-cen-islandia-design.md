@@ -1,6 +1,6 @@
 # Porównywarka cen w Islandii: projekt, etap 1 (paliwa)
 
-Status: czeka na akceptację.
+Status: zaakceptowany 2026-12-31.
 
 ## Po co i dla kogo
 
