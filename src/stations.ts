@@ -53,7 +53,7 @@ export function distanceKm(a: Point, b: Point): number {
 }
 
 const LETTERS: Record<string, string> = { ð: 'd', þ: 'th', æ: 'ae', ł: 'l' };
-const plain = (s: string) =>
+export const plain = (s: string) =>
   s.toLowerCase().replace(/[ðþæł]/g, (c) => LETTERS[c]!).normalize('NFD').replace(/\p{M}/gu, '');
 
 export function discountFor(s: Station, fuel: Fuel): number | null {

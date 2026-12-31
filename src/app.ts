@@ -1,6 +1,7 @@
 import { fetchLastChanges, fetchPrices, isStale, loadSaved, readLocal, writeLocal } from './data';
 import { h } from './dom';
 import { detectLang, formatDateTime, formatKm, formatPrice, LANGS, t, type Lang, type TextKey } from './i18n';
+import { asiLink, CATEGORIES, findProducts, PRODUCTS, type Category, type Product } from './products';
 import { discountFor, listStations, type Fuel, type Point, type Row } from './stations';
 
 const RADII = [5, 10, 25, 50];
@@ -8,6 +9,9 @@ const PAGE = 30;
 
 const state = {
   lang: detectLang(readLocal('lang'), navigator.languages ?? []),
+  view: (readLocal('view') === 'fuel' ? 'fuel' : 'products') as 'products' | 'fuel',
+  productQuery: '',
+  category: null as Category | null,
   fuel: (readLocal('fuel') === 'diesel' ? 'diesel' : 'bensin95') as Fuel,
   card: readLocal('card') === 'yes',
   prices: loadSaved(),
@@ -158,7 +162,30 @@ function emptyMessage() {
     h('button', { type: 'button', onclick: () => update({ radiusKm: wider }) }, tr('widen', { area: areaName(wider) })));
 }
 
+function productRow(p: Product) {
+  const name = p[state.lang];
+  return h('li', {},
+    h('a', { class: 'product', href: asiLink(p.search), target: '_blank', rel: 'noopener noreferrer', 'aria-label': tr('compareOf', { name }) },
+      h('span', { class: 'product-name' }, name),
+      state.lang !== 'is' && h('span', { class: 'plate', lang: 'is' }, p.is),
+      h('span', { class: 'product-go' }, tr('compare'))));
+}
+
+function drawProducts() {
+  const query = state.productQuery.trim();
+  const found = query ? findProducts(query)
+    : PRODUCTS.filter((p) => (state.category ? p.category === state.category : p.popular));
+  results.replaceChildren(
+    h('p', { class: 'hint' }, tr('productIntro')),
+    ...(found.length ? [h('ul', { class: 'products' }, ...found.map(productRow))] : [
+      h('div', { class: 'message' }, h('p', {}, tr('notInList')),
+        query.length > 3 && h('a', { class: 'button', href: asiLink(query), target: '_blank', rel: 'noopener noreferrer' }, tr('searchAsi', { query }))),
+    ]),
+    h('p', { class: 'hint' }, tr('asiHint')));
+}
+
 function drawResults() {
+  if (state.view === 'products') return drawProducts();
   const { prices } = state;
   if (!prices) {
     results.replaceChildren(state.loading || !state.failed
@@ -207,6 +234,29 @@ function pickCard(card: boolean) {
   update({ card, limit: PAGE });
 }
 
+function pickView(view: 'products' | 'fuel') {
+  writeLocal('view', view);
+  update({ view });
+  refreshIfStale();
+}
+
+function searchBox(id: string, value: string, change: (text: string) => void, placeholder?: string) {
+  const box = h('input', { id, type: 'search', autocomplete: 'off', enterkeyhint: 'search', placeholder,
+    oninput: (e) => change((e.target as HTMLInputElement).value) });
+  box.value = value;
+  return box;
+}
+
+function productControls() {
+  const pick = (category: Category | null) => update({ category, productQuery: '' });
+  return h('div', { class: 'controls' },
+    h('label', { class: 'field' }, h('span', {}, tr('productSearch')),
+      searchBox('product-search', state.productQuery, (productQuery) => updateResults({ productQuery }), tr('productPlaceholder'))),
+    h('fieldset', { class: 'chips' }, h('legend', {}, tr('categories')),
+      choice('category', 'popular', tr('popular'), state.category === null, () => pick(null)),
+      ...CATEGORIES.map((c) => choice('category', c, tr(c), state.category === c, () => pick(c)))));
+}
+
 function areaControl() {
   if (!state.origin) {
     return h('button', { id: 'locate', class: 'locate', type: 'button', 'aria-disabled': String(state.locating),
@@ -227,16 +277,23 @@ function drawPage() {
     document.title = tr('title');
     document.querySelector('meta[name=description]')?.setAttribute('content', tr('description'));
   }
-  const search = h('input', { id: 'search', type: 'search', autocomplete: 'off', enterkeyhint: 'search', oninput: (e) =>
-    updateResults({ query: (e.target as HTMLInputElement).value, limit: PAGE }) });
-  search.value = state.query;
   app.replaceChildren(
     h('header', {},
       h('h1', {}, tr('title')),
       h('fieldset', { class: 'langs' }, h('legend', {}, tr('language')),
         ...LANGS.map((l) => choice('lang', l, l.toUpperCase(), l === state.lang, () => pickLang(l))))),
-    h('div', { class: 'controls' },
-      h('fieldset', { class: 'fuels' }, h('legend', {}, tr('fuel')),
+    h('fieldset', { class: 'tabs' }, h('legend', {}, tr('section')),
+      choice('view', 'products', tr('products'), state.view === 'products', () => pickView('products')),
+      choice('view', 'fuel', tr('fuel'), state.view === 'fuel', () => pickView('fuel'))),
+    state.view === 'products' ? productControls() : fuelControls(),
+    results,
+    footer());
+  drawResults();
+}
+
+function fuelControls() {
+  return h('div', { class: 'controls' },
+      h('fieldset', { class: 'segments' }, h('legend', {}, tr('fuel')),
         choice('fuel', 'bensin95', tr('petrol'), state.fuel === 'bensin95', () => pickFuel('bensin95')),
         choice('fuel', 'diesel', tr('diesel'), state.fuel === 'diesel', () => pickFuel('diesel'))),
       h('label', { class: 'card' },
@@ -244,15 +301,23 @@ function drawPage() {
         h('span', {}, tr('card'), h('small', {}, tr('cardHint')))),
       areaControl(),
       state.locateFailed && h('p', { class: 'warning', role: 'alert' }, tr('locateFailed')),
-      h('label', { class: 'field' }, h('span', {}, tr('search')), search)),
-    results,
-    h('footer', {},
+      h('label', { class: 'field' }, h('span', {}, tr('search')),
+        searchBox('search', state.query, (query) => updateResults({ query, limit: PAGE }))));
+}
+
+function footer() {
+  if (state.view === 'products') {
+    return h('footer', {},
+      h('p', {}, tr('productSource'), ' ', h('a', { href: 'https://verdlagseftirlit.is/', target: '_blank', rel: 'noopener noreferrer' }, 'Verðlagseftirlit ASÍ')),
+      h('p', {}, tr('productNote')));
+  }
+  return h('footer', {},
       h('p', {}, tr('source'), ' ', h('a', { href: 'https://github.com/gasvaktin/gasvaktin', target: '_blank', rel: 'noopener noreferrer' }, 'Gasvaktin')),
-      h('p', {}, tr('disclaimer'))));
-  drawResults();
+      h('p', {}, tr('disclaimer')));
 }
 
 function refreshIfStale() {
+  if (state.view !== 'fuel') return;
   if (!state.prices || state.failed || isStale(state.prices, Date.now())) void refresh();
 }
 

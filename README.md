@@ -1,6 +1,6 @@
-# Tanie paliwo w Islandii
+# Porównywarka cen w Islandii
 
-Strona na telefon pokazująca najtańsze stacje paliw w Islandii, po polsku, angielsku i islandzku. To pierwszy etap porównywarki cen; ceny w sklepach dojdą po uzyskaniu zgód na użycie ich danych.
+Strona na telefon po polsku, angielsku i islandzku. Dział „Produkty” podaje islandzkie nazwy i otwiera porównanie cen na stronie ASÍ, a dział „Paliwo” pokazuje najtańsze stacje. Ceny produktów w samej aplikacji dojdą po uzyskaniu zgód na użycie danych.
 
 - [Projekt](docs/superpowers/specs/2026-12-31-porownywarka-cen-islandia-design.md)
 - [Plan prac](docs/superpowers/plans/2026-12-31-fuel-prices.md)

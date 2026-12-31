@@ -9,6 +9,7 @@
   --on-lupine: #fff;
   --alert: #a3281c;
   --sign: #ffcd1c;
+  --sign-line: #17191a;
   --sign-ink: #17191a;
   color-scheme: light dark;
   font-family: 'Overpass Variable', system-ui, sans-serif;
@@ -24,6 +25,7 @@
     --lupine: #b9b0ff;
     --on-lupine: #1b1740;
     --alert: #ffa99c;
+    --sign-line: #ffcd1c;
   }
 }
 * { box-sizing: border-box; margin: 0; }
@@ -44,8 +46,8 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--lupine); outline-offset: 2px; }
 
-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
-h1 { font-size: 1.5rem; font-weight: 800; line-height: 1.15; text-wrap: balance; }
+header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.25rem 1rem; }
+h1 { flex: 1 1 11rem; min-width: min-content; font-size: 1.5rem; font-weight: 800; line-height: 1.15; text-wrap: balance; }
 
 fieldset { border: 0; padding: 0; min-width: 0; display: flex; }
 legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -57,16 +59,20 @@ fieldset input:focus-visible + span { outline: 3px solid var(--lupine); outline-
 .langs span { min-width: 2.75rem; color: var(--soft); font-weight: 600; }
 .langs input:checked + span { color: var(--ink); font-weight: 800; box-shadow: inset 0 -3px var(--lupine); }
 
+.tabs { gap: 1.5rem; margin-top: 1rem; border-bottom: 1px solid var(--line); }
+.tabs span { color: var(--soft); font-size: 1.25rem; font-weight: 700; }
+.tabs input:checked + span { color: var(--ink); font-weight: 800; box-shadow: inset 0 -4px var(--sign-line); }
+
 .controls { display: grid; gap: 0.9rem; margin: 1rem 0 1.25rem; }
-.fuels { padding: 2px; border-radius: 0.6rem; background: var(--lupine); }
-.fuels label { flex: 1; }
-.fuels span { background: var(--ground); color: var(--lupine); border-radius: 0.5rem; font-weight: 700; }
-.fuels input:checked + span { background: var(--lupine); color: var(--on-lupine); }
-.fuels input:focus-visible + span { outline-offset: -5px; outline-color: currentColor; }
+.segments { padding: 2px; border-radius: 0.6rem; background: var(--lupine); }
+.segments label { flex: 1; }
+.segments span { background: var(--ground); color: var(--lupine); border-radius: 0.5rem; font-weight: 700; }
+.segments input:checked + span { background: var(--lupine); color: var(--on-lupine); }
+.segments input:focus-visible + span { outline-offset: -5px; outline-color: currentColor; }
 .card { display: flex; gap: 0.75rem; align-items: flex-start; cursor: pointer; font-weight: 600; }
 .card input { flex: none; width: 1.5rem; height: 1.5rem; accent-color: var(--lupine); }
 .card small { display: block; color: var(--soft); font-size: 0.875rem; font-weight: 400; }
-.locate, .more, .message button {
+.locate, .more, .message button, .button {
   min-height: 3rem; padding: 0.5rem 1.25rem; border: 0; border-radius: 0.6rem;
   background: var(--lupine); color: var(--on-lupine); font-weight: 700;
 }
@@ -132,3 +138,23 @@ footer a { color: var(--lupine); font-weight: 700; }
   justify-self: start; min-height: 2.75rem; padding: 0; border: 0; background: none;
   font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em;
 }
+
+.button { display: inline-grid; place-items: center; text-decoration: none; }
+.hint { font-size: 0.9375rem; color: var(--soft); }
+.chips { flex-wrap: wrap; gap: 0.5rem; }
+.chips span { padding: 0 0.9rem; border: 1px solid var(--soft); border-radius: 0.6rem; font-weight: 600; }
+.chips input:checked + span { background: var(--lupine); border-color: var(--lupine); color: var(--on-lupine); }
+/* The Icelandic word sits on a small road sign: it is the word to look for on the shelf. */
+.products { list-style: none; padding: 0; margin: 0.75rem 0 1.25rem; }
+.products li { border-bottom: 1px solid var(--line); }
+.product {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.35rem 0.75rem;
+  padding: 0.8rem 0; color: inherit; text-decoration: none;
+}
+.product-name { font-size: 1.125rem; font-weight: 700; line-height: 1.25; }
+.product-name::first-letter { text-transform: uppercase; }
+.plate {
+  grid-row: 2; justify-self: start; padding: 0.15rem 0.6rem; border: 2px solid var(--sign-ink); border-radius: 0.4rem;
+  background: var(--sign); color: var(--sign-ink); font-weight: 700; line-height: 1.35; box-shadow: 0 0 0 2px var(--sign); margin-left: 2px;
+}
+.product-go { grid-column: 2; grid-row: 1 / span 2; color: var(--lupine); font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }

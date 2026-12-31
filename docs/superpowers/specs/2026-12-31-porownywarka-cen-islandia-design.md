@@ -95,3 +95,14 @@ Aktualność:
 - Dostępność: obsługa klawiaturą, czytelny kontrast, jasny i ciemny motyw.
 
 Do swobody wykonawcy: nazwa robocza, wygląd, układ plików.
+
+## Dodatek: dział „Produkty” (zaakceptowany 2026-12-31)
+
+- Aplikacja ma dwa działy: „Produkty” (domyślny) i „Paliwo”.
+- Słownik ok. 160 codziennych produktów w trzech językach, w 11 kategoriach
+  (`src/products.ts`). Wyszukiwanie działa bez znaków diakrytycznych.
+- „Porównaj ceny” otwiera wyszukiwarkę ASÍ z islandzką nazwą. Aplikacja nie
+  pobiera, nie zapisuje i nie pokazuje cen ASÍ ani sklepów, dopóki nie ma zgody.
+- ASÍ nie zwraca wyników dla słów do 3 liter, więc takie produkty mają osobne
+  hasło wyszukiwania (np. „egg” szuka „stór egg”).
+- Po zgodzie: ceny w aplikacji, potem koszyk z najtańszym sklepem.

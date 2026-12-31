@@ -25,7 +25,9 @@ const REYKJAVIK = { latitude: 64.1, longitude: -21.9 };
   const running = [];
   const check = async (...args) => { running.push(runCheck(...args)); };
   async function runCheck(name, run, options = {}) {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'pl-PL', serviceWorkers: 'block', ...options });
+    const { view, ...browserOptions } = options;
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'pl-PL', serviceWorkers: 'block', ...browserOptions });
+    if (view !== 'products') await context.addInitScript(() => { localStorage.view ??= 'fuel'; });
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
     const env = { feed: { stations }, down: false, trends: { n1: [{ timestamp: '2026-01-02T10:00' }] }, trendCalls: 0, outside: [], errors: [] };
@@ -67,13 +69,47 @@ const REYKJAVIK = { latitude: 64.1, longitude: -21.9 };
     await p.locator('#fuel-diesel').check();
     assert.equal((await names(p))[0], 'N1 Lækjargata');
     await p.locator('#lang-is').check();
-    assert.equal(await p.locator('h1').textContent(), 'Ódýrt eldsneyti á Íslandi');
+    assert.equal(await p.locator('h1').textContent(), 'Verðsamanburður á Íslandi');
     assert.equal(await p.evaluate(() => document.activeElement.id), 'lang-is');
     await p.reload();
     assert.equal(await p.locator('html').getAttribute('lang'), 'is');
     assert.ok(await p.locator('#fuel-diesel').isChecked());
     assert.ok(await p.locator('#card').isChecked());
   });
+  await check('opens on products, finds them in Polish and links to ASÍ', async (p, env) => {
+    const asi = (w) => `https://verdlagseftirlit.is/dashboard/search/${encodeURIComponent(w)}/`;
+    let fuelCalls = 0;
+    p.on('request', (r) => { if (r.url().endsWith('gas.min.json')) fuelCalls++; });
+    await p.goto(URL_);
+    assert.equal(await p.locator('h1').textContent(), 'Porównywarka cen w Islandii');
+    assert.match(await p.locator('.products').textContent(), /mleko/);
+    await p.locator('#product-search').pressSequentially('maslo');
+    const row = p.locator('.product').first();
+    assert.match(await row.textContent(), /masło.*smjör/);
+    assert.equal(await row.getAttribute('href'), asi('smjör'));
+    assert.equal(await row.getAttribute('rel'), 'noopener noreferrer');
+    await p.fill('#product-search', 'wazon');
+    assert.equal(await p.getByRole('link', { name: 'Szukaj w ASÍ: wazon' }).getAttribute('href'), asi('wazon'));
+    await p.locator('#category-pets').check();
+    assert.equal(await p.locator('#product-search').inputValue(), '');
+    assert.equal(await p.locator('.product').count(), 4);
+    assert.equal(fuelCalls, 0);
+    await p.locator('#view-fuel').check();
+    await p.locator('.sign').waitFor();
+    await p.reload();
+    await p.locator('.sign').waitFor();
+    await p.locator('#view-products').check();
+    await p.locator('#lang-is').check();
+    assert.equal(await p.locator('.plate').count(), 0);
+  }, { view: 'products' });
+  await check('products fit a 320 px screen in every language', async (p) => {
+    await p.goto(URL_);
+    for (const l of ['pl', 'en', 'is']) for (const c of ['pantry', 'cleaning', 'dairy']) {
+      await p.locator(`#lang-${l}`).check();
+      await p.locator(`#category-${c}`).check();
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${l} ${c}`);
+    }
+  }, { view: 'products', viewport: { width: 320, height: 640 } });
   await check('searches while typing, and shows markup in names as text', async (p) => {
     await p.goto(URL_);
     await p.locator('.sign').waitFor();
@@ -185,6 +221,14 @@ const REYKJAVIK = { latitude: 64.1, longitude: -21.9 };
     if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/shop.png` });
   }, { colorScheme: 'dark' });
 
+  for (const [name, lang, colorScheme] of process.env.SHOTS ? [['products-pl', 'pl', 'light'], ['products-en-dark', 'en', 'dark']] : []) {
+    await check(`screenshot ${name}`, async (p) => {
+      await p.goto(URL_);
+      await p.locator(`#lang-${lang}`).check();
+      await p.evaluate(() => document.fonts.ready);
+      await p.screenshot({ path: `${process.env.SHOTS}/${name}.png`, clip: { x: 0, y: 0, width: 390, height: 1300 }, fullPage: true });
+    }, { view: 'products', colorScheme, deviceScaleFactor: 2 });
+  }
   if (process.env.SHOTS) {
     const feed = process.env.FEED ? JSON.parse(readFileSync(process.env.FEED, 'utf8')) : { stations };
     for (const [name, lang, colorScheme] of [['pl-light', 'pl', 'light'], ['is-dark', 'is', 'dark']]) {
